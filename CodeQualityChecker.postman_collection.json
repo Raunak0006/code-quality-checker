@@ -1,0 +1,251 @@
+{
+	"info": {
+		"_postman_id": "8b5a0349-43c2-482c-b5f7-4183d25d88ab",
+		"name": "Code Quality Checker API",
+		"description": "Postman Collection for testing the Code Quality Checker Spring Boot API. Follow these steps to test:\n\n1. Run **Register User** or **Login User**.\n2. Copy the generated `token` from the response.\n3. Click on the collection options and select the **Variables** tab.\n4. Paste the token in the `jwt_token` variable value.\n5. Execute all subsequent protected code endpoints.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Register User",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"testuser\",\n    \"email\": \"testuser@example.com\",\n    \"password\": \"password123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						},
+						"description": "Registers a new user and returns user context plus a JWT token."
+					},
+					"response": []
+				},
+				{
+					"name": "Login User",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"testuser\",\n    \"password\": \"password123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Authenticates user credentials and returns a JWT token."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Code Checker",
+			"item": [
+				{
+					"name": "Submit Code Check",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"language\": \"JAVA\",\n    \"codeSnippet\": \"/**\\n * Process and evaluate standard user details.\\n * TODO: Add support for decimal offsets.\\n */\\npublic class UserProcessor {\\n    \\n    public void saveUser(String username, String email, int age) {\\n        try {\\n            if (username == null || email == null) {\\n                System.out.println(\\\"Invalid arguments\\\");\\n                return;\\n            }\\n            \\n            // Single letter penalty variable\\n            int x = 100;\\n            System.out.println(\\\"Saving user: \\\" + username + \\\" with age \\\" + age);\\n            \\n        } catch (Exception e) {\\n            System.out.println(\\\"Error processing save\\\");\\n        }\\n    }\\n}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/code/check",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"code",
+								"check"
+							]
+						},
+						"description": "Submits a code snippet for static analysis and persists the results in the database."
+					},
+					"response": []
+				},
+				{
+					"name": "Get User History",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/code/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"code",
+								"history"
+							]
+						},
+						"description": "Fetches a chronologically sorted listing of all code analysis submissions by the authenticated user."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Submission Details",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/code/history/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"code",
+								"history",
+								"1"
+							]
+						},
+						"description": "Retrieves the full structural breakdown and source code snippet for a single quality report by its database ID."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Dashboard Stats",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/code/stats",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"code",
+								"stats"
+							]
+						},
+						"description": "Retrieves the user's aggregate metric numbers (total submissions, average score, and top score)."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Submission",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/code/history/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"code",
+								"history",
+								"1"
+							]
+						},
+						"description": "Deletes a code checker analysis report from the database."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "jwt_token",
+			"value": "PASTE_JWT_TOKEN_HERE",
+			"type": "string"
+		}
+	]
+}

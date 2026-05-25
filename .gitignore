@@ -1,0 +1,26 @@
+# Maven target directory
+target/
+
+# Class files
+*.class
+
+# Secret/database configurations containing user credentials
+src/main/resources/application.properties
+
+# IntelliJ IDEA workspace files
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Eclipse workspace files
+.settings/
+.classpath
+.project
+.metadata/
+
+# macOS files
+.DS_Store
+
+# Log files
+*.log

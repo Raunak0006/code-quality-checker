@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Quality Checker - Dashboard</title>
+    <style>
+        :root {
+            --bg-color: #fbf0db;
+            --card-bg: #ffffff;
+            --border-color: #000000;
+            --text-color: #000000;
+            --text-muted: #333333;
+            --primary: #000000;
+            --primary-hover: #222222;
+            --success: #000000;
+            --warning: #000000;
+            --error: #000000;
+            --shadow: 4px 4px 0px 0px #000000;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #000000;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+        }
+
+        .auth-user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-tag {
+            background: #ffffff;
+            color: #000000;
+            padding: 0.4rem 0.8rem;
+            border-radius: 0px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border: 2px solid #000000;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            outline: none;
+            transition: all 0.15s ease-in-out;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            padding: 0.6rem 1.2rem;
+            border-radius: 0px;
+            border: 2px solid #000000;
+            box-shadow: 2px 2px 0px 0px #000000;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translate(1px, 1px);
+            box-shadow: 1px 1px 0px 0px #000000;
+        }
+
+        .btn-danger {
+            background: #ffffff;
+            color: #000000;
+            border: 2px solid #000000;
+            padding: 0.5rem 1rem;
+            border-radius: 0px;
+            box-shadow: 2px 2px 0px 0px #000000;
+        }
+
+        .btn-danger:hover {
+            background: #000000;
+            color: #ffffff;
+            transform: translate(1px, 1px);
+            box-shadow: 1px 1px 0px 0px #000000;
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: var(--text-color);
+            border: 2px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 0px;
+            box-shadow: 2px 2px 0px 0px #000000;
+        }
+
+        .btn-secondary:hover {
+            background: #fbf0db;
+            transform: translate(1px, 1px);
+            box-shadow: 1px 1px 0px 0px #000000;
+        }
+
+        main {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Minimalist Black and White Cards */
+        .card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 0px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        /* Authentication Forms Layout */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            min-height: 70vh;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .auth-toggle {
+            display: flex;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 0.8rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-weight: 700;
+            border-bottom: 3px solid transparent;
+            transition: all 0.15s;
+            text-transform: uppercase;
+        }
+
+        .auth-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: var(--text-color);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select, textarea {
+            background: #ffffff;
+            border: 2px solid var(--border-color);
+            color: var(--text-color);
+            padding: 0.75rem;
+            border-radius: 0px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: transform 0.15s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            background: #fbf0db;
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 0.8rem;
+            margin-top: 0.5rem;
+            font-size: 1rem;
+        }
+
+        /* Main Workspace Layout */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .editor-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        textarea.code-area {
+            font-family: 'Consolas', 'Courier New', Courier, monospace;
+            height: 400px;
+            resize: vertical;
+            line-height: 1.5;
+            font-size: 0.9rem;
+            background: #ffffff;
+            color: #000000;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 1.2rem;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-color);
+            margin-top: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-color);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+        }
+
+        /* Result Visualization */
+        .results-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .score-circle-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.4rem;
+            font-weight: 800;
+            border: 8px solid #000000 !important;
+            background: #ffffff;
+            color: #000000 !important;
+        }
+
+        .score-green, .score-yellow, .score-red {
+            border-color: #000000 !important;
+            color: #000000 !important;
+            text-shadow: none !important;
+        }
+
+        .score-label {
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .breakdown-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .breakdown-item {
+            background: #ffffff;
+            padding: 0.75rem;
+            border-radius: 0px;
+            border: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .breakdown-title {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .breakdown-val {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-color);
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            border-bottom: 2px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        .metric-row span:last-child {
+            font-weight: 800;
+            color: var(--text-color);
+        }
+
+        /* Issues Log */
+        .issues-header {
+            font-weight: 800;
+            font-size: 0.95rem;
+            margin-top: 1rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            color: var(--text-color);
+            text-transform: uppercase;
+        }
+
+        .issues-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-top: 0.8rem;
+            max-height: 180px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .issue-item {
+            background: #ffffff;
+            border: 2px solid var(--border-color);
+            border-left: 6px solid var(--border-color);
+            padding: 0.6rem 0.8rem;
+            border-radius: 0px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: #000000;
+        }
+
+        .no-issues {
+            background: #ffffff;
+            border: 2px solid var(--border-color);
+            border-left: 6px solid var(--border-color);
+            padding: 0.6rem 0.8rem;
+            border-radius: 0px;
+            font-size: 0.85rem;
+            color: #000000;
+            font-weight: 700;
+        }
+
+        /* History Table */
+        .history-card {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 900px) {
+            .history-card {
+                grid-column: span 1;
+            }
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            color: var(--text-color);
+            font-weight: 700;
+            padding: 0.75rem 1rem;
+            border-bottom: 3px solid var(--border-color);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 2px solid var(--border-color);
+            vertical-align: middle;
+            color: var(--text-color);
+        }
+
+        tr:hover td {
+            background: #fbf0db;
+        }
+
+        .lang-badge {
+            background: #ffffff;
+            color: #000000;
+            border: 2px solid #000000;
+            padding: 0.25rem 0.6rem;
+            border-radius: 0px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .score-badge {
+            font-weight: 800;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0px;
+            border: 2px solid #000000;
+            font-size: 0.85rem;
+            display: inline-block;
+            background: #ffffff;
+            color: #000000 !important;
+        }
+
+        .score-badge-green, .score-badge-yellow, .score-badge-red {
+            background: #ffffff !important;
+            color: #000000 !important;
+        }
+
+        .alert {
+            padding: 0.8rem;
+            border: 2px solid #000000;
+            border-radius: 0px;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            display: none;
+            line-height: 1.4;
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .alert-error {
+            background: #ffffff;
+            border: 2px solid #000000;
+            color: #000000;
+        }
+
+        .alert-success {
+            background: #ffffff;
+            border: 2px solid #000000;
+            color: #000000;
+        }
+
+        /* Scrollbar Styling */
+        .issues-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .issues-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .issues-list::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Code Quality Checker</h1>
+        <div class="auth-user-info" id="authUserBlock" style="display: none;">
+            <span class="user-tag" id="userTag">Username</span>
+            <button class="btn-danger" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- AUTHENTICATION PANELS -->
+        <div class="auth-container" id="authSection">
+            <div class="card auth-card">
+                <div class="auth-toggle">
+                    <div class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Login</div>
+                    <div class="auth-tab" id="tabRegister" onclick="switchTab('register')">Register</div>
+                </div>
+
+                <div class="alert alert-error" id="authAlert"></div>
+
+                <!-- LOGIN FORM -->
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="loginUsername">Username</label>
+                        <input type="text" id="loginUsername" required placeholder="Enter username">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" required placeholder="Enter password">
+                    </div>
+                    <button type="submit" class="btn-primary auth-btn">Login</button>
+                </form>
+
+                <!-- REGISTER FORM -->
+                <form id="registerForm" onsubmit="handleRegister(event)" style="display: none;">
+                    <div class="form-group">
+                        <label for="regUsername">Username</label>
+                        <input type="text" id="regUsername" required placeholder="Choose username (min 3 chars)">
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmail">Email Address</label>
+                        <input type="email" id="regEmail" required placeholder="Enter email">
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">Password</label>
+                        <input type="password" id="regPassword" required placeholder="Choose password (min 6 chars)">
+                    </div>
+                    <button type="submit" class="btn-primary auth-btn">Register</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- MAIN DASHBOARD SYSTEM -->
+        <div id="dashboardSection" style="display: none;">
+            <!-- Summary Stats -->
+            <div class="stats-grid">
+                <div class="card stat-card">
+                    <div class="stat-label">Total Submissions</div>
+                    <div class="stat-value" id="statTotal">0</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-label">Average Score</div>
+                    <div class="stat-value" id="statAvg">0.0</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-label">Best Quality Score</div>
+                    <div class="stat-value" id="statBest">0</div>
+                </div>
+            </div>
+
+            <!-- Workspace -->
+            <div class="workspace">
+                <!-- Editor / Input Area -->
+                <div class="card editor-container">
+                    <div class="editor-header">
+                        <h2 style="font-size: 1.2rem; font-weight: 600;">Code Snippet</h2>
+                        <div style="display: flex; gap: 0.8rem; align-items: center;">
+                            <select id="snippetLanguage">
+                                <option value="JAVA">Java</option>
+                                <option value="PYTHON">Python</option>
+                                <option value="JAVASCRIPT">JavaScript</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-error" id="analysisErrorAlert"></div>
+
+                    <textarea class="code-area" id="codeText" placeholder="// Paste your Java, Python, or JavaScript code here..."></textarea>
+                    
+                    <button class="btn-primary" style="padding: 0.8rem;" onclick="submitCode()">Analyze Code Quality</button>
+                </div>
+
+                <!-- Analysis Results Panel -->
+                <div class="card results-container" id="resultsPanel" style="display: none;">
+                    <h2 style="font-size: 1.2rem; font-weight: 600; text-align: center;">Analysis Report</h2>
+                    
+                    <div class="score-circle-wrapper">
+                        <div class="score-circle score-green" id="resultScoreCircle">90</div>
+                        <div class="score-label" id="resultScoreText">Excellent</div>
+                    </div>
+
+                    <div class="breakdown-grid">
+                        <div class="breakdown-item">
+                            <span class="breakdown-title">Naming Style</span>
+                            <span class="breakdown-val" id="scoreNaming">0 / 25</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <span class="breakdown-title">Structure</span>
+                            <span class="breakdown-val" id="scoreStructure">0 / 25</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <span class="breakdown-title">Complexity</span>
+                            <span class="breakdown-val" id="scoreComplexity">0 / 25</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <span class="breakdown-title">Documentation</span>
+                            <span class="breakdown-val" id="scoreDocumentation">0 / 25</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 0.5rem;">
+                        <div class="metric-row">
+                            <span>Lines of Code</span>
+                            <span id="metricLoc">0</span>
+                        </div>
+                        <div class="metric-row">
+                            <span>Comment Ratio</span>
+                            <span id="metricCommentRatio">0.0%</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="issues-header">Detected Violations & Suggestions</div>
+                        <ul class="issues-list" id="issuesList">
+                            <li class="no-issues">No issues detected! Clean code.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- History Table Card -->
+                <div class="card history-card">
+                    <h2 style="font-size: 1.2rem; font-weight: 600;">Recent Submissions</h2>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Language</th>
+                                    <th>Quality Score</th>
+                                    <th>Lines of Code</th>
+                                    <th>Comment %</th>
+                                    <th>Submitted At</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                                        No submissions recorded yet. Submit code to see history.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_URL = "/api";
+        let token = localStorage.getItem("cq_token") || "";
+        let username = localStorage.getItem("cq_username") || "";
+
+        // On Page Load
+        document.addEventListener("DOMContentLoaded", () => {
+            checkAuth();
+        });
+
+        function checkAuth() {
+            if (token) {
+                document.getElementById("authSection").style.display = "none";
+                document.getElementById("dashboardSection").style.display = "block";
+                document.getElementById("authUserBlock").style.display = "flex";
+                document.getElementById("userTag").innerText = username;
+                loadDashboardData();
+            } else {
+                document.getElementById("authSection").style.display = "flex";
+                document.getElementById("dashboardSection").style.display = "none";
+                document.getElementById("authUserBlock").style.display = "none";
+            }
+        }
+
+        function switchTab(tab) {
+            document.getElementById("authAlert").style.display = "none";
+            if (tab === 'login') {
+                document.getElementById("tabLogin").classList.add("active");
+                document.getElementById("tabRegister").classList.remove("active");
+                document.getElementById("loginForm").style.display = "block";
+                document.getElementById("registerForm").style.display = "none";
+            } else {
+                document.getElementById("tabRegister").classList.add("active");
+                document.getElementById("tabLogin").classList.remove("active");
+                document.getElementById("registerForm").style.display = "block";
+                document.getElementById("loginForm").style.display = "none";
+            }
+        }
+
+        function showAuthAlert(msg, type = "error") {
+            const el = document.getElementById("authAlert");
+            el.innerText = msg;
+            el.style.display = "block";
+            el.className = `alert alert-${type}`;
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            document.getElementById("authAlert").style.display = "none";
+            
+            const u = document.getElementById("loginUsername").value;
+            const p = document.getElementById("loginPassword").value;
+
+            try {
+                const res = await fetch(`${API_URL}/auth/login`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username: u, password: p })
+                });
+                
+                const body = await res.json();
+                if (res.ok && body.success) {
+                    token = body.data.token;
+                    username = body.data.username;
+                    localStorage.setItem("cq_token", token);
+                    localStorage.setItem("cq_username", username);
+                    document.getElementById("loginForm").reset();
+                    checkAuth();
+                } else {
+                    showAuthAlert(body.message || "Invalid username or password");
+                }
+            } catch (err) {
+                showAuthAlert("Could not connect to authentication services.");
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            document.getElementById("authAlert").style.display = "none";
+
+            const u = document.getElementById("regUsername").value;
+            const em = document.getElementById("regEmail").value;
+            const p = document.getElementById("regPassword").value;
+
+            if (u.length < 3) {
+                showAuthAlert("Username must be at least 3 characters");
+                return;
+            }
+            if (p.length < 6) {
+                showAuthAlert("Password must be at least 6 characters");
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/auth/register`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username: u, email: em, password: p })
+                });
+
+                const body = await res.json();
+                if (res.ok && body.success) {
+                    token = body.data.token;
+                    username = body.data.username;
+                    localStorage.setItem("cq_token", token);
+                    localStorage.setItem("cq_username", username);
+                    document.getElementById("registerForm").reset();
+                    checkAuth();
+                } else {
+                    showAuthAlert(body.message || "Registration failed");
+                }
+            } catch (err) {
+                showAuthAlert("Could not connect to authentication services.");
+            }
+        }
+
+        function logout() {
+            token = "";
+            username = "";
+            localStorage.removeItem("cq_token");
+            localStorage.removeItem("cq_username");
+            document.getElementById("resultsPanel").style.display = "none";
+            document.getElementById("codeText").value = "";
+            checkAuth();
+        }
+
+        // Dashboard Data Loading
+        function loadDashboardData() {
+            loadStats();
+            loadHistory();
+        }
+
+        async function loadStats() {
+            try {
+                const res = await fetch(`${API_URL}/code/stats`, {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                const body = await res.json();
+                if (res.ok && body.success) {
+                    document.getElementById("statTotal").innerText = body.data.totalSubmissions;
+                    document.getElementById("statAvg").innerText = body.data.averageScore.toFixed(1);
+                    document.getElementById("statBest").innerText = body.data.bestScore;
+                }
+            } catch (err) {
+                console.error("Error loading stats:", err);
+            }
+        }
+
+        async function loadHistory() {
+            try {
+                const res = await fetch(`${API_URL}/code/history`, {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                const body = await res.json();
+                if (res.ok && body.success) {
+                    renderHistory(body.data);
+                }
+            } catch (err) {
+                console.error("Error loading history:", err);
+            }
+        }
+
+        function renderHistory(list) {
+            const tbody = document.getElementById("historyTableBody");
+            if (!list || list.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                            No submissions recorded yet. Submit code to see history.
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            // Only show latest 5
+            const latest = list.slice(0, 5);
+
+            tbody.innerHTML = latest.map(item => {
+                let scoreClass = "score-badge-red";
+                if (item.qualityScore >= 75) scoreClass = "score-badge-green";
+                else if (item.qualityScore >= 50) scoreClass = "score-badge-yellow";
+
+                const date = new Date(item.submittedAt);
+                const formattedDate = date.toLocaleDateString() + " " + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+                return `
+                    <tr>
+                        <td>#${item.id}</td>
+                        <td><span class="lang-badge">${item.language}</span></td>
+                        <td><span class="score-badge ${scoreClass}">${item.qualityScore} / 100</span></td>
+                        <td>${item.linesOfCode}</td>
+                        <td>${item.commentRatio.toFixed(1)}%</td>
+                        <td>${formattedDate}</td>
+                        <td style="text-align: right; display: flex; justify-content: flex-end; gap: 0.5rem;">
+                            <button class="btn-secondary" onclick="viewDetails(${item.id})">View</button>
+                            <button class="btn-danger" style="padding: 0.35rem 0.7rem;" onclick="deleteSubmission(${item.id})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        // Submit Code
+        async function submitCode() {
+            document.getElementById("analysisErrorAlert").style.display = "none";
+            const code = document.getElementById("codeText").value;
+            const lang = document.getElementById("snippetLanguage").value;
+
+            if (!code.trim()) {
+                showAnalysisError("Please paste or write some code first.");
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/code/check`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ language: lang, codeSnippet: code })
+                });
+
+                const body = await res.json();
+                if (res.ok && body.success) {
+                    renderReport(body.data);
+                    loadDashboardData(); // Refresh history & stats
+                } else {
+                    showAnalysisError(body.message || "Failed to analyze code snippet");
+                }
+            } catch (err) {
+                showAnalysisError("Could not connect to code quality checker service.");
+            }
+        }
+
+        function showAnalysisError(msg) {
+            const el = document.getElementById("analysisErrorAlert");
+            el.innerText = msg;
+            el.style.display = "block";
+        }
+
+        function renderReport(report) {
+            const panel = document.getElementById("resultsPanel");
+            panel.style.display = "flex";
+
+            // Circle Color
+            const score = report.qualityScore;
+            const circle = document.getElementById("resultScoreCircle");
+            circle.innerText = score;
+            circle.className = "score-circle"; // Reset
+            
+            let label = "Poor";
+            if (score >= 75) {
+                circle.classList.add("score-green");
+                label = "Excellent";
+            } else if (score >= 50) {
+                circle.classList.add("score-yellow");
+                label = "Acceptable";
+            } else {
+                circle.classList.add("score-red");
+                label = "Needs Refactoring";
+            }
+
+            document.getElementById("resultScoreText").innerText = label;
+
+            // Details
+            document.getElementById("scoreNaming").innerText = `${report.namingScore} / 25`;
+            document.getElementById("scoreStructure").innerText = `${report.structureScore} / 25`;
+            document.getElementById("scoreComplexity").innerText = `${report.complexityScore} / 25`;
+            document.getElementById("scoreDocumentation").innerText = `${report.documentationScore} / 25`;
+
+            document.getElementById("metricLoc").innerText = report.linesOfCode;
+            document.getElementById("metricCommentRatio").innerText = `${report.commentRatio.toFixed(1)}%`;
+
+            // Issues list
+            const list = document.getElementById("issuesList");
+            if (!report.issuesFound || report.issuesFound.length === 0) {
+                list.innerHTML = `<li class="no-issues">No issues detected! Clean code.</li>`;
+            } else {
+                list.innerHTML = report.issuesFound.map(issue => `
+                    <li class="issue-item">${issue}</li>
+                `).join("");
+            }
+
+            // Scroll to results panel
+            panel.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function viewDetails(id) {
+            try {
+                const res = await fetch(`${API_URL}/code/history/${id}`, {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                const body = await res.json();
+                if (res.ok && body.success) {
+                    document.getElementById("codeText").value = body.data.codeSnippet;
+                    document.getElementById("snippetLanguage").value = body.data.language;
+                    renderReport(body.data);
+                }
+            } catch (err) {
+                console.error("Error fetching details:", err);
+            }
+        }
+
+        async function deleteSubmission(id) {
+            if (!confirm(`Are you sure you want to delete submission #${id}?`)) {
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/code/history/${id}`, {
+                    method: "DELETE",
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                const body = await res.json();
+                if (res.ok && body.success) {
+                    loadDashboardData();
+                    // If the deleted submission is currently displayed in the report, hide the report
+                    document.getElementById("resultsPanel").style.display = "none";
+                }
+            } catch (err) {
+                console.error("Error deleting submission:", err);
+            }
+        }
+    </script>
+</body>
+</html>
